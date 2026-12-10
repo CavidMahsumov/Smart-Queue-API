@@ -1,0 +1,58 @@
+{
+  "info": {
+    "name": "Smart Queue API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "customerId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Müştəri əlavə et",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('customerId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Aysel\"\n}" },
+        "url": "{{baseUrl}}/api/queue"
+      }
+    },
+    {
+      "name": "Gözləyənlər (sıra ilə)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/queue" }
+    },
+    {
+      "name": "Müştəri və növbədəki yeri",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/queue/{{customerId}}" }
+    },
+    {
+      "name": "Növbəti müştərini çağır",
+      "request": { "method": "POST", "url": "{{baseUrl}}/api/queue/next" }
+    },
+    {
+      "name": "Növbədən sil",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/queue/{{customerId}}" }
+    },
+    {
+      "name": "Xəta: boş ad (400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"\"\n}" },
+        "url": "{{baseUrl}}/api/queue"
+      }
+    }
+  ]
+}

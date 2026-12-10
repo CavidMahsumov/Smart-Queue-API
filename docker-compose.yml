@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16
+    container_name: smartqueue-db
+    environment:
+      POSTGRES_DB: smartqueue
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d smartqueue"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    container_name: smartqueue-api
+    environment:
+      ConnectionStrings__Default: "Host=db;Port=5432;Database=smartqueue;Username=postgres;Password=postgres"
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
